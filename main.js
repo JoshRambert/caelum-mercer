@@ -425,8 +425,23 @@ function normalizedPath(pathname = location.pathname) {
   return trimmed || "/";
 }
 
+function decodedPath(pathname = location.pathname) {
+  const trimmed = normalizedPath(pathname);
+  try {
+    return decodeURIComponent(trimmed);
+  } catch {
+    return trimmed;
+  }
+}
+
+function publicPath(slug) {
+  if (!slug) return "/";
+  return slug === "analog" ? "/analog*" : `/${slug}`;
+}
+
 function appSlug(pathname = location.pathname) {
-  const slug = normalizedPath(pathname).slice(1);
+  const path = decodedPath(pathname).slice(1);
+  const slug = path === "analog*" ? "analog" : path;
   return APP_SLUGS.includes(slug) ? slug : "";
 }
 
@@ -441,9 +456,9 @@ function productTitle(slug) {
 }
 
 function setProductUrl(slug) {
-  const next = slug ? `/${slug}` : "/";
+  const next = publicPath(slug);
   const state = slug ? { product: slug } : {};
-  if (normalizedPath() === next) {
+  if (decodedPath() === next) {
     document.title = productTitle(slug);
     return;
   }
@@ -538,8 +553,8 @@ window.addEventListener("popstate", () => {
 });
 
 const initialSlug = appSlug();
-if (initialSlug && normalizedPath() !== `/${initialSlug}`) {
-  history.replaceState({ product: initialSlug }, "", `/${initialSlug}`);
+if (initialSlug && decodedPath() !== publicPath(initialSlug)) {
+  history.replaceState({ product: initialSlug }, "", publicPath(initialSlug));
 }
 if (initialSlug) {
   const button = productButton(initialSlug);
