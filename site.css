@@ -862,6 +862,144 @@ html[data-sky="day"] .sky-glow {
     opacity: 0.92;
 }
 
+.store-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.store-btn:disabled:hover {
+    transform: none;
+    opacity: 0.42;
+}
+
+.production {
+    margin-top: 0.85rem;
+}
+
+.production > summary {
+    display: inline-flex;
+    align-items: center;
+    list-style: none;
+    cursor: pointer;
+    padding: 0.75rem 1.15rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--line);
+    background: color-mix(in oklab, var(--card) 70%, transparent);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.production > summary::-webkit-details-marker {
+    display: none;
+}
+
+.production > summary:hover,
+.production[open] > summary {
+    border-color: color-mix(in oklab, var(--accent-warm) 50%, var(--line));
+    color: var(--accent-deep);
+}
+
+.production > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.production-body {
+    margin-top: 1.35rem;
+    max-width: 48rem;
+}
+
+.production-meta {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: lowercase;
+    color: var(--accent);
+    margin-bottom: 0.85rem;
+}
+
+.production-body h3 {
+    font-size: 1.2rem;
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    margin: 1.45rem 0 0.45rem;
+}
+
+.production-body h4 {
+    font-size: 0.98rem;
+    font-weight: 600;
+    margin: 1.05rem 0 0.35rem;
+    color: var(--ink-soft);
+}
+
+.production-body p,
+.production-body li {
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.production-body p + p {
+    margin-top: 0.7rem;
+}
+
+.production-body ul {
+    margin: 0.45rem 0 0.15rem 1.15rem;
+}
+
+.production-body li + li {
+    margin-top: 0.4rem;
+}
+
+.production-body strong {
+    color: var(--ink-soft);
+    font-weight: 600;
+}
+
+.production-body code {
+    font-family: "Share Tech Mono", ui-monospace, monospace;
+    font-size: 0.86em;
+    color: var(--ink-soft);
+}
+
+.production-table-wrap {
+    overflow-x: auto;
+    margin: 0.75rem 0 0.35rem;
+}
+
+.production-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    line-height: 1.4;
+}
+
+.production-table th,
+.production-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.55rem 0.85rem 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+    color: var(--ink-soft);
+}
+
+.production-table th {
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: lowercase;
+    color: var(--accent-warm);
+    font-weight: 600;
+}
+
+.swatch {
+    display: inline-block;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.35rem;
+    border-radius: 0.2rem;
+    vertical-align: -0.08rem;
+    border: 1px solid color-mix(in oklab, white 28%, transparent);
+}
+
 .store-btn span {
     display: flex;
     flex-direction: column;
