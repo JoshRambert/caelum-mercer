@@ -70,7 +70,7 @@
                 <span class="notebook-glow" aria-hidden="true"></span>
                 <span class="hologram-caption">
                     <span class="hologram-name">troutt</span>
-                    <span class="hologram-meta">notes · ios &amp; android</span>
+                    <span class="hologram-meta">notes · ios</span>
                 </span>
             </button>
             <button class="hologram hologram--nimlo" type="button" data-product="nimlo">
@@ -149,7 +149,7 @@
                 </li>
                 <li class="app-listing">
                     <h3 class="app-listing-name"><a href="/troutt">troutt</a></h3>
-                    <p class="app-listing-meta">notes · ios &amp; android</p>
+                    <p class="app-listing-meta">notes · ios</p>
                     <p class="sheet-lead serif">The notes app — with a little more imagination.</p>
                     <p class="sheet-copy">At times when I got down I would pick up my laptop and allow my work to be a creative outlet — through this I was inspired to create troutt, a moody outpouring for organizing my thoughts, ideas or tasks.</p>
                     <div class="download-row">
@@ -209,12 +209,12 @@
         <details class="production">
             <summary>Analog* Production</summary>
             <div class="production-body">
-                <p class="production-meta">Dec 3, 2026 · Caelum Mercer</p>
+                <p class="production-meta">Dec 14, 2026 · Caelum Mercer</p>
                 <h3>The philosophy: channels, not catalogs</h3>
                 <p>Analog* doesn’t give you a search box and 40,000 streams. It gives you a radio with seven channels, each one a fully dressed world: a hand-picked set of stations, a looping film reel, its own color palette and its own name. Turning the dial means walking into a different room, not scrolling a list.</p>
                 <p>Every screen detail, from the CRT power-off to the static between stations, exists to support one idea: Analog* curates an experience, and the stream is only one ingredient.</p>
                 <h3>Video streaming: a living backdrop for every channel</h3>
-                <p>Every channel plays a full-bleed, muted film loop behind the controls, so the screen always shows a mood and never sits as an empty player. 33 bundled clips ship across the seven channels, four or five per channel, and they play straight from the app bundle with no network cost and no buffering.</p>
+                <p>Every channel plays a full-bleed, muted film loop behind the controls, so the screen always shows a mood and never sits as an empty player. 32 clips cover the seven channels, four or five per channel. They are served from Analog*’s own AWS backend and kept in an on-device cache, so after the first download every reel plays locally with no buffering.</p>
                 <div class="production-table-wrap">
                     <table class="production-table">
                         <thead>
@@ -226,7 +226,7 @@
                             <tr><td>2000s Rock and Pop</td><td>Pinned: Pop! 93.1 – 95.9 WQYX and Static – 90s &amp; 2000s Alt Rock</td><td>4</td></tr>
                             <tr><td>CMU Radio</td><td>88.5 WHHC HD1</td><td>4</td></tr>
                             <tr><td>Christmas Nostalgia</td><td>Christmas FM (Ireland) and SFLINY Spotlight Radio always lead the lineup</td><td>5</td></tr>
-                            <tr><td>Troutt Radio</td><td>WeRave Music Radio 02 and Deep Haus, tied to the Troutt app</td><td>5</td></tr>
+                            <tr><td>Troutt Radio</td><td>WeRave Music Radio 02 and Deep Haus, tied to the Troutt app</td><td>4</td></tr>
                             <tr><td>nimlo radio</td><td>Magic City Radio, tied to the nimlo workout planner</td><td>5</td></tr>
                         </tbody>
                     </table>
@@ -238,6 +238,17 @@
                     <li><strong>No black frames when you switch channels.</strong> The old channel’s reel stays on screen until the new one has prerolled and is ready, then crossfades in. Interrupted fades settle cleanly if you keep turning.</li>
                     <li><strong>The video follows the radio.</strong> Reels pause when the set powers off, resume on power-on, and respect Reduce Motion.</li>
                     <li><strong>Videos are tied to channels, not stations.</strong> Flipping between stations inside a channel keeps the same visual world; changing channels changes the whole room.</li>
+                </ul>
+                <h4>Delivered from AWS, played from the device</h4>
+                <ul>
+                    <li><strong>S3 behind CloudFront.</strong> Each clip lives in a private S3 bucket in us-west-2 under <code>videos/v1/&lt;channel&gt;/&lt;clip&gt;.mp4</code>, with descriptive names such as <code>palm-pier</code> and <code>lantern-lane</code>. A CloudFront distribution serves them with a one-year immutable cache header.</li>
+                    <li><strong>Checked once per launch, downloaded only when changed.</strong> At launch the app sends a HEAD for every clip and compares its ETag with the validator saved beside the cached file. Without an ETag it falls back to Last-Modified plus Content-Length. An unchanged clip costs one small request.</li>
+                    <li><strong>The tuned channel comes first.</strong> The refresh starts with the channel on the dial, then works outward to its neighbors, running at most 2 transfers at once so the clips never crowd out the radio stream.</li>
+                    <li><strong>Writes that can’t corrupt.</strong> A download lands in a temporary folder, must match its Content-Length, then atomically replaces the old file. The validator is written only after the bytes, so an interrupted or short download keeps the previous clip.</li>
+                    <li><strong>Offline-first.</strong> Cached clips are playable at launch, before any network check finishes, and stay playable offline. A 404 retires a clip; a 403 or server error keeps the cache, so a CDN misconfiguration can’t wipe it.</li>
+                    <li><strong>New clips join without a cut.</strong> A freshly cached clip slips into its channel’s playlist without interrupting the reel on screen; mid-crossfade, it waits until the fade lands. Until a channel’s first clip arrives, the screen stays black while the audio plays normally.</li>
+                    <li><strong>Kept out of backups.</strong> The cache lives in Application Support (<code>StationVideos/v1</code>) and is excluded from iCloud backup.</li>
+                    <li><strong>A guarded media script.</strong> <code>scripts/analog-media.sh</code> uploads, lists, deletes and invalidates through a scoped local AWS profile, with no keys in the repo. Folder uploads and deletes stay dry runs until <code>--confirm</code>, broad prefix deletes need an exact-prefix confirmation, and bucket versioning keeps older objects behind delete markers.</li>
                 </ul>
                 <h3>Animations and motion: it behaves like hardware</h3>
                 <p>Every animation in Analog* copies how a physical set behaves, so turning it on, tuning and walking away all feel like real hardware.</p>
@@ -350,16 +361,16 @@
                     <li>When a station broadcasts song titles in its stream metadata, Analog* shows that too, with no lookup needed.</li>
                     <li>Copy Song puts “title by artist” on the clipboard, from the app or straight from the widget.</li>
                 </ul>
-                <p><strong>Partner channels.</strong> Troutt Radio and nimlo radio are branded channels linked to their App Store pages, a natural place for curated collaborations with other apps and creators.</p>
+                <p><strong>Partner channels.</strong> Troutt Radio and nimlo radio are branded channels. Tapping the station title opens the partner app directly when it’s installed (<code>troutt://</code>, <code>nimlo://</code>) and falls back to its App Store page otherwise, a natural place for curated collaborations with other apps and creators.</p>
                 <h3>Architecture and technical details</h3>
-                <p>Analog* is a native SwiftUI app with zero third-party packages: about 10,100 lines of Swift across three targets, backed by 278 automated tests. Every piece is built on Apple frameworks and sits behind a small protocol, so it can be swapped out in tests.</p>
+                <p>Analog* is a native SwiftUI app with zero third-party packages: about 10,700 lines of Swift across three targets, backed by 314 automated tests. Its one backend is an AWS media store (S3 behind CloudFront) for the film reels, reached with plain URLSession and no SDK. Every piece sits behind a small protocol, so it can be swapped out in tests.</p>
                 <p>The playback core is the one source of truth. Views talk only to their ViewModels, and the playback core publishes a single snapshot that the widget, Live Activity and system controls all read. Intents from those surfaces call back into the same player through <code>AnalogPlaybackBridge</code>.</p>
                 <h4>Architecture pattern</h4>
                 <ul>
                     <li>DMVVM-C (Dual-Write Models MVVM-C) from the shared ai-rules standards: no Repository or UseCase layers, with domain models owning their own read and write helpers.</li>
                     <li>A single <code>AppCoordinator</code> owns the route, modals and navigation path. Views never navigate or present alerts on their own.</li>
-                    <li><code>AppDependencies</code> builds the station service, selection store and radio player once at launch and injects them through the SwiftUI environment.</li>
-                    <li>Protocol seams everywhere: <code>AudioPlaying</code>, <code>StationProviding</code>, <code>PreloadScheduling</code>, <code>RadioBrowserTransport</code>, <code>PlaybackSnapshotStoring</code> and others let tests substitute fakes for audio, network and storage.</li>
+                    <li><code>AppDependencies</code> builds the station service, selection store, radio player and station video service once at launch, starts the video refresh for the saved channel, and injects them through the SwiftUI environment.</li>
+                    <li>Protocol seams everywhere: <code>AudioPlaying</code>, <code>StationProviding</code>, <code>PreloadScheduling</code>, <code>RadioBrowserTransport</code>, <code>PlaybackSnapshotStoring</code>, <code>StationVideoCaching</code>, <code>StationVideoHTTPClient</code> and others let tests substitute fakes for audio, network, storage and the CDN.</li>
                     <li>Service files over 300 lines are split into <code>// MARK:</code> sections, for example the 876-line RadioPlayer and the 457-line preload coordinator.</li>
                 </ul>
                 <h4>Targets</h4>
@@ -369,10 +380,10 @@
                             <tr><th>Target</th><th>What it holds</th><th>Size</th></tr>
                         </thead>
                         <tbody>
-                            <tr><td>Analog</td><td>App, coordinator, views, ViewModels, playback, station, song lookup and surface services, Metal shader</td><td>~9,060 lines</td></tr>
-                            <tr><td>AnalogShared</td><td>Playback snapshot and App Group store, App Intents, station themes, exoborder</td><td>~1,040 lines, shared with the widget</td></tr>
+                            <tr><td>Analog</td><td>App, coordinator, views, ViewModels, playback, station, video delivery and cache, song lookup and surface services, Metal shader</td><td>~9,650 lines</td></tr>
+                            <tr><td>AnalogShared</td><td>Playback snapshot and App Group store, App Intents, station themes, exoborder</td><td>~1,060 lines, shared with the widget</td></tr>
                             <tr><td>AnalogWidget</td><td>Now Playing widget and Live Activity (Lock Screen and Dynamic Island)</td><td>Included in the line above</td></tr>
-                            <tr><td>AnalogTests / AnalogUITests</td><td>278 XCTest cases across 22 unit test files plus an end-to-end UI suite</td><td>~6,620 lines</td></tr>
+                            <tr><td>AnalogTests / AnalogUITests</td><td>314 XCTest cases across 29 unit test files plus an end-to-end UI suite</td><td>~7,490 lines</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -387,14 +398,14 @@
                             <tr><td>Audio and video</td><td>AVFoundation (<code>AVPlayer</code>, <code>AVAudioEngine</code>, <code>AVAudioSession</code>), AudioToolbox for stream decoding</td></tr>
                             <tr><td>Song identification</td><td>ShazamKit (<code>SHSession</code>, <code>SHSignatureGenerator</code>)</td></tr>
                             <tr><td>System surfaces</td><td>WidgetKit, ActivityKit, App Intents, MediaPlayer (Now Playing and remote commands)</td></tr>
-                            <tr><td>Networking</td><td>URLSession, dnssd for SRV discovery, Network framework IPv4 transport</td></tr>
+                            <tr><td>Networking</td><td>URLSession, dnssd for SRV discovery, Network framework IPv4 transport; URLSession downloads for the CloudFront reels</td></tr>
                             <tr><td>Haptics and sound</td><td>UIKit feedback generators, synthesized PCM clicks played with <code>AVAudioPlayer</code></td></tr>
                         </tbody>
                     </table>
                 </div>
                 <h3>Concurrency and reliability</h3>
                 <ul>
-                    <li>Swift concurrency throughout: UI and playback state are <code>@MainActor</code>, the Radio Browser server pool is an actor, Song ID matching runs <code>@concurrent</code>, and cross-thread types are Sendable.</li>
+                    <li>Swift concurrency throughout: UI and playback state are <code>@MainActor</code>, the Radio Browser server pool and the video cache are each an actor, Song ID matching runs <code>@concurrent</code>, and cross-thread types are Sendable.</li>
                     <li>Generation counters on tuning, video crossfades, fades and preloading make sure late results from a stale action are dropped, never applied.</li>
                     <li>Audio work (static bed, dial clicks) runs on dedicated serial queues, so the UI never waits on audio.</li>
                     <li>Live-stream edge cases are handled explicitly: a stream that is buffering but still audible counts as playing, and another app silently taking the audio session is detected.</li>
@@ -404,6 +415,8 @@
                     <li>Deployment target is iOS 17, with newer APIs gated by availability checks (Liquid Glass on iOS 26, audio session refinements on iOS 27).</li>
                     <li>Swift 5 language mode with modern concurrency annotations; separate debug and release entitlements for the app and widget, sharing an App Group.</li>
                     <li>The project follows the ai-rules repo, and builds run through the shared <code>xcode-build.sh</code> script.</li>
+                    <li>Debug and release builds register different URL schemes (<code>analog-debug</code> and <code>analog</code>), so both can sit on one device and the widget’s deep link always opens the build it belongs to.</li>
+                    <li>Unit tests swap in an empty video cache, so a test run never downloads from CloudFront. The UI suite allows 30 s for a clean simulator’s first clip.</li>
                 </ul>
                 <h3>Why Analog* stands out</h3>
                 <p>Most radio apps are directories with a play button. Analog* is an instrument with a point of view: fewer choices, each one finished, and every transition designed.</p>
@@ -431,10 +444,10 @@
 </template>
 
     <template id="product-troutt">
-        <p class="eyebrow">productivity · ios · android</p>
+        <p class="eyebrow">productivity · ios</p>
         <div class="sheet-heading">
             <h2 id="inspector-title" class="sheet-title">troutt <span class="version-pill">v2</span></h2>
-            <span class="product-status product-status--live"><span class="status-dot"></span>available on ios &amp; android</span>
+            <span class="product-status product-status--live"><span class="status-dot"></span>available on ios</span>
         </div>
         <p class="sheet-lead serif">The notes app — with a little more imagination.</p>
         <p class="sheet-copy">At times when I got down I would pick up my laptop and allow my work to be a creative outlet — through this I was inspired to create troutt, a moody outpouring for organizing my thoughts, ideas or tasks.</p>
